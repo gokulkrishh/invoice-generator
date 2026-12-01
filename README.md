@@ -41,6 +41,6 @@ Here's how you can contribute:
 
 ### Author
 
-- Gokulakrishnan Kalaikovan ([@gokul_i](https://twitter.com/gokul_i))
+- Gokulakrishnan Kalaikovan ([@gokulkrishh](https://x.com/gokulkrishh))
 
 #### MIT Licensed
