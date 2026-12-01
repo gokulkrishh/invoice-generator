@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     title,
     description,
     card: 'summary_large_image',
-    creator: '@gokul_i',
+    creator: '@gokulkrishh',
     images: [
       {
         type: 'image/gif',
