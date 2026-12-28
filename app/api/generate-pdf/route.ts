@@ -1,15 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-import chromium from '@sparticuz/chromium-min'
+import { type BloodPdfEngine, createEngine } from 'bloodpdf'
 
-import { FormData } from '@/app/components/context/form'
+import type { FormData } from '@/app/components/context/form'
 
-export const maxDuration = 60
+import { FONTS, findUnsupportedCharacters } from './fonts'
+import InvoiceTemplate, { INVOICE_CSS } from './template'
 
-// Must match the installed @sparticuz/chromium-min version
-const REMOTE_CHROME_EXECUTABLE = `https://github.com/Sparticuz/chromium/releases/download/v143.0.4/chromium-v143.0.4-pack.x64.tar`
+let enginePromise: Promise<BloodPdfEngine> | undefined
 
-const isProd = process.env.NODE_ENV === 'production'
+// Compile the WASM module and register fonts once per server instance
+function getEngine() {
+  enginePromise ??= createEngine().then((engine) => {
+    FONTS.forEach((font) => engine.registerFont(font))
+    return engine
+  })
+  return enginePromise
+}
 
 export async function POST(request: NextRequest) {
   const {
@@ -23,89 +30,33 @@ export async function POST(request: NextRequest) {
   } = await request.json()
 
   try {
-    /* Chrome size exceeds limit of serverless 50MB limit, followed below to avoid this issue
-    https://www.stefanjudis.com/blog/how-to-use-headless-chrome-in-serverless-functions/
-    */
+    // Next.js doesn't allow a static import of react-dom/server in the app directory
+    const { renderToStaticMarkup } = (await import('react-dom/server')).default
+    const markup = renderToStaticMarkup(InvoiceTemplate({ formData, totalItemsAmount, currencyCode }))
 
-    // Launch a new browser instance
-    let browser = null
-    let puppeteer = null
-    if (isProd) {
-      puppeteer = await import('puppeteer-core')
-      browser = await puppeteer.launch({
-        defaultViewport: { width: 1080, height: 1080 },
-        headless: 'shell',
-        args: [
-          ...chromium.args,
-          '--disable-blink-features=AutomationControlled',
-          '--no-sandbox',
-          '--disable-setuid-sandbox',
-        ],
-        // you have to point to a Chromium tar file here 👇
-        executablePath: await chromium.executablePath(REMOTE_CHROME_EXECUTABLE),
-      })
-    } else {
-      puppeteer = await import('puppeteer')
-      browser = await puppeteer.launch({
-        defaultViewport: { width: 1080, height: 1080 },
-        args: ['--disable-blink-features=AutomationControlled', '--no-sandbox', '--disable-setuid-sandbox'],
-      })
-    }
-
-    const page = await browser.newPage()
-
-    // Import ReactDOMServer for rendering the Preview component
-    const ReactDOMServer = (await import('react-dom/server')).default
-
-    // Import the Preview component and render it to HTML
-    const PreviewComponent = (await import(`@/app/components/preview`)).default
-    const htmlTemplate = ReactDOMServer.renderToStaticMarkup(
-      PreviewComponent({ formData, totalItemsAmount, currencyCode }),
-    )
-
-    // Add Google Fonts stylesheet link for Geist fonts
-    const htmlWithFonts = `
-      <!DOCTYPE html>
-      <html lang="en">
-      <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
-        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-        <style type="text/tailwindcss">
-          body {
-            font-family: 'Geist', sans-serif;
-            padding: 40px;
-            font-size: 14px !important;
-          }
-        </style>
-      </head>
-      <body>
-        ${htmlTemplate}
-      </body>
-      </html>
-      `
-
-    await page.setContent(htmlWithFonts, { waitUntil: 'load' })
-    // Wait for Tailwind CDN and Google Fonts to finish loading
-    await page.waitForNetworkIdle()
-
-    // Generate the PDF
-    const pdfBuffer = await page.pdf({ format: 'A4', printBackground: true, scale: 0.8 })
-
-    // Close the browser
-    await page.close()
-    await browser.close()
+    const engine = await getEngine()
+    const pdf = engine.render(`<!DOCTYPE html><html lang="en"><body>${markup}</body></html>`, {
+      css: INVOICE_CSS,
+      pageSize: 'A4',
+      margin: { top: '51px', right: '45px', bottom: '45px', left: '45px' },
+    })
 
     // Set the headers to indicate a file attachment
     const headers = new Headers()
     headers.set('Content-Disposition', `attachment; filename=invoice_${formData.invoiceNo}.pdf`)
-    headers.set('Content-Length', pdfBuffer.length.toString())
+    headers.set('Content-Length', pdf.length.toString())
     headers.set('Content-Type', 'application/pdf')
 
-    // // Return the PDF buffer as a response
-    return new NextResponse(Buffer.from(pdfBuffer), { status: 200, headers: headers })
+    // Let the client warn about characters that show up as boxes in the PDF
+    const unsupported = findUnsupportedCharacters(JSON.stringify(formData))
+    if (unsupported.length) {
+      headers.set('X-Unsupported-Characters', encodeURIComponent(unsupported.slice(0, 10).join('')))
+    }
+
+    return new NextResponse(Buffer.from(pdf), { status: 200, headers })
   } catch (error) {
+    // The WASM instance can't be trusted after a trap, so start the next request with a new one
+    enginePromise = undefined
     console.error('Error generating PDF:', error)
     return new NextResponse('Error generating PDF', { status: 500 })
   }

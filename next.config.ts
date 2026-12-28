@@ -2,6 +2,11 @@ import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Load bloodpdf from node_modules at runtime so it can find its .wasm file
+  serverExternalPackages: ['bloodpdf'],
+  outputFileTracingIncludes: {
+    '/api/generate-pdf': ['./node_modules/bloodpdf/bloodpdf.wasm', './app/api/generate-pdf/fonts/*.ttf'],
+  },
   experimental: {
     inlineCss: true,
   },

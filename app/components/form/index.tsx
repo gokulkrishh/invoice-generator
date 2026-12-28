@@ -60,6 +60,14 @@ export default function Form() {
         throw new Error('Failed to generate PDF')
       }
 
+      const unsupportedCharacters = response.headers.get('X-Unsupported-Characters')
+      if (unsupportedCharacters) {
+        toast.warning(
+          `Some characters can't be shown in the PDF: ${[...decodeURIComponent(unsupportedCharacters)].join(' ')}`,
+          { duration: 8000, className: 'rounded-lg' },
+        )
+      }
+
       const contentDisposition = response.headers.get('Content-Disposition')
       const filenameMatch = contentDisposition && contentDisposition.match(/filename="?(.+)"?/)
       const filename = filenameMatch ? filenameMatch?.[1] : `invoice_${formData.invoiceNo}.pdf`
