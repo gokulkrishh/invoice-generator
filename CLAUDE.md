@@ -25,7 +25,8 @@ Free invoice generator web app (invoicegenerator.tax) — no sign-up required. B
 ## Architecture
 
 - `app/page.tsx` — main page with invoice form and live preview
-- `app/api/generate-pdf/route.ts` — PDF generation via Puppeteer + Chromium
+- `app/api/generate-pdf/route.ts` — PDF generation via bloodpdf (WebAssembly)
+- `app/api/generate-pdf/template.tsx` — print version of the preview in plain CSS; keep in sync with `preview.tsx`
 - `app/components/` — UI components (form inputs, preview, items table, theme switch)
 - `app/components/context/` — React Context providers (currency, form state)
 - `app/lib/utils.ts` — shared utilities

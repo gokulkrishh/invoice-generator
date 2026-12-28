@@ -30,7 +30,7 @@ Just a dumb free invoice generator! Enter your details and download your invoice
 - [Next.js](https://nextjs.org/) – Framework
 - [Tailwind](https://tailwindcss.com/) – CSS
 - [Vercel](https://vercel.com/) – Hosting
-- [Puppeteer](https://pptr.dev/) – PDF download
+- [bloodpdf](https://github.com/ilyasakin/bloodpdf) – PDF download
 
 ### Contributions
 
