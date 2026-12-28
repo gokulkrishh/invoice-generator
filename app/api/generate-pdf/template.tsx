@@ -2,7 +2,7 @@ import type { FormData } from '@/app/components/context/form'
 
 import { formatCurrency } from '@/app/lib/utils'
 
-import { splitByFont } from './fonts'
+import { cleanText, splitByFont } from './fonts'
 
 type InvoiceTemplateProps = {
   formData: FormData
@@ -41,6 +41,7 @@ export const INVOICE_CSS = `
   .items th, .items td { padding: 6.4px 6.4px 6.4px 0; vertical-align: middle; }
   .items .no { padding-left: 6.4px; }
   .items tr { break-inside: avoid; }
+  .items .continued td { padding-top: 0; }
   .items td, .lines, .name, .number, .field { overflow-wrap: anywhere; }
 
   .total { margin-top: 32px; margin-bottom: 19.2px; font-size: 16px; line-height: 22.4px; font-weight: 600; letter-spacing: -0.4px; text-align: right; }
@@ -48,8 +49,36 @@ export const INVOICE_CSS = `
   .footnotes { margin-top: 128px; padding-top: 12.8px; border-top: 1px solid #000; break-inside: avoid; }
 `
 
+const MAX_BLOCK_LINES = 30
+const CHARS_PER_LINE = 30
+
+/**
+ * Splits long text into blocks that each fit on a page. bloodpdf cuts off a flex container or table row that is taller
+ * than the page, so long text has to be spread over several of them. The line count is a deliberately high estimate.
+ */
+function splitIntoBlocks(text?: string): string[] {
+  const maxChars = MAX_BLOCK_LINES * CHARS_PER_LINE
+  const pieces = new RegExp(`.{1,${maxChars}}(?:\\s|$)|.{1,${maxChars}}`, 'gu')
+  const blocks: string[] = []
+  let lineCount = 0
+
+  for (const line of cleanText(text ?? '').split('\n')) {
+    for (const piece of line.match(pieces) ?? ['']) {
+      const pieceLines = Math.max(1, Math.ceil(piece.length / CHARS_PER_LINE))
+      if (!blocks.length || lineCount + pieceLines > MAX_BLOCK_LINES) {
+        blocks.push(piece)
+        lineCount = pieceLines
+      } else {
+        blocks[blocks.length - 1] += `\n${piece}`
+        lineCount += pieceLines
+      }
+    }
+  }
+  return blocks
+}
+
 function Text({ children }: { children?: string | number | null }) {
-  return splitByFont(String(children ?? '')).map(({ text, fallback }, index) =>
+  return splitByFont(cleanText(String(children ?? ''))).map(({ text, fallback }, index) =>
     fallback ? (
       <span className="fallback" key={index}>
         {text}
@@ -60,7 +89,21 @@ function Text({ children }: { children?: string | number | null }) {
   )
 }
 
+function ContinuedLines({ blocks }: { blocks: string[] }) {
+  return blocks.map((block, index) => (
+    <div className="left lines" key={index}>
+      <Text>{block}</Text>
+    </div>
+  ))
+}
+
 export default function InvoiceTemplate({ formData, totalItemsAmount, currencyCode }: InvoiceTemplateProps) {
+  const [fromAddress, ...moreFromAddress] = splitIntoBlocks(formData.fromAddress)
+  const [toAddress, ...moreToAddress] = splitIntoBlocks(formData.toAddress)
+  const footnotes1 = splitIntoBlocks(formData.footnote1)
+  const footnotes2 = splitIntoBlocks(formData.footnote2)
+  const footnoteRows = footnotes1.length >= footnotes2.length ? footnotes1 : footnotes2
+
   return (
     <>
       <div className="columns">
@@ -70,7 +113,7 @@ export default function InvoiceTemplate({ formData, totalItemsAmount, currencyCo
           </div>
           <div className="heading">From Address</div>
           <div className="lines">
-            <Text>{formData.fromAddress}</Text>
+            <Text>{fromAddress}</Text>
           </div>
         </div>
         <div className="right">
@@ -89,11 +132,13 @@ export default function InvoiceTemplate({ formData, totalItemsAmount, currencyCo
         </div>
       </div>
 
+      <ContinuedLines blocks={moreFromAddress} />
+
       <div className="columns parties">
         <div className="left">
           <div className="heading">To Address</div>
           <div className="lines">
-            <Text>{formData.toAddress}</Text>
+            <Text>{toAddress}</Text>
           </div>
         </div>
         <div className="right">
@@ -118,6 +163,8 @@ export default function InvoiceTemplate({ formData, totalItemsAmount, currencyCo
         </div>
       </div>
 
+      <ContinuedLines blocks={moreToAddress} />
+
       <table className="items">
         <colgroup>
           <col style={{ width: '38px' }} />
@@ -138,22 +185,26 @@ export default function InvoiceTemplate({ formData, totalItemsAmount, currencyCo
           </tr>
         </thead>
         <tbody>
-          {formData.items?.map((item, index) => (
-            <tr key={`${item.id}-${index}`}>
-              <td className="no">{item.id}.</td>
-              <td>
-                <Text>{item.name}</Text>
-              </td>
-              <td>{item.price}</td>
-              <td>{item.quantity}</td>
-              <td>
-                <Text>{item.description}</Text>
-              </td>
-              <td>
-                <Text>{formatCurrency(item.totalAmount, 'en', currencyCode)}</Text>
-              </td>
-            </tr>
-          ))}
+          {formData.items?.map((item, index) => {
+            const names = splitIntoBlocks(item.name)
+            const descriptions = splitIntoBlocks(item.description)
+            const rows = names.length >= descriptions.length ? names : descriptions
+
+            return rows.map((_, row) => (
+              <tr className={row ? 'continued' : undefined} key={`${item.id}-${index}-${row}`}>
+                <td className="no">{row ? null : `${item.id}.`}</td>
+                <td>
+                  <Text>{names[row]}</Text>
+                </td>
+                <td>{row ? null : item.price}</td>
+                <td>{row ? null : item.quantity}</td>
+                <td>
+                  <Text>{descriptions[row]}</Text>
+                </td>
+                <td>{row ? null : <Text>{formatCurrency(item.totalAmount, 'en', currencyCode)}</Text>}</td>
+              </tr>
+            ))
+          })}
         </tbody>
       </table>
 
@@ -168,16 +219,18 @@ export default function InvoiceTemplate({ formData, totalItemsAmount, currencyCo
         </div>
       </div>
 
-      {formData.footnote1?.length || formData.footnote2?.length ? (
-        <div className="columns footnotes">
-          <div className="right lines">
-            <Text>{formData.footnote1}</Text>
-          </div>
-          <div className="right lines">
-            <Text>{formData.footnote2}</Text>
-          </div>
-        </div>
-      ) : null}
+      {formData.footnote1?.length || formData.footnote2?.length
+        ? footnoteRows.map((_, row) => (
+            <div className={row ? 'columns' : 'columns footnotes'} key={row}>
+              <div className="right lines">
+                <Text>{footnotes1[row]}</Text>
+              </div>
+              <div className="right lines">
+                <Text>{footnotes2[row]}</Text>
+              </div>
+            </div>
+          ))
+        : null}
     </>
   )
 }

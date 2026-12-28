@@ -40,6 +40,14 @@ function readCoverage(font: Buffer): (codePoint: number) => boolean {
 const inGeist = readCoverage(FONTS[0].data)
 const inNoto = readCoverage(FONTS[2].data)
 
+/** Drops invisible characters, which bloodpdf would draw as boxes or marks, and normalizes line breaks and spaces. */
+export function cleanText(text: string): string {
+  return text
+    .replace(/\r\n?|[\u2028\u2029]/g, '\n')
+    .replace(/[\t\u1680\u3000]/g, ' ')
+    .replace(/(?!\n)[\p{Cc}\p{Cf}\p{Variation_Selector}]/gu, '')
+}
+
 export type TextRun = { text: string; fallback: boolean }
 
 /**
