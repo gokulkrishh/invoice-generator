@@ -24,7 +24,7 @@ const geistMono = Geist_Mono({
 const title = 'Invoice Generator'
 const description =
   'Just a dumb free invoice generator! Enter your details and download your invoice as pdf. No sign-up required!'
-const url = 'https://invoicegenerator.tax'
+const url = 'https://invoice-generator-tax.vercel.app'
 
 export const metadata: Metadata = {
   metadataBase: new URL(url),

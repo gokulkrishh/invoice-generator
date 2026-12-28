@@ -1,6 +1,6 @@
-<a href="https://invoicegenerator.tax">
+<a href="https://invoice-generator-tax.vercel.app">
 <p align="center"><img alt="Free invoice generator! Enter your details and download your invoice as pdf. No sign-up required!" width="100" height="100" src="./public/logo.svg"></p>
-  <h1 align="center"><a href="https://invoicegenerator.tax">Invoice Generator</a></h1>
+  <h1 align="center"><a href="https://invoice-generator-tax.vercel.app">Invoice Generator</a></h1>
 </a>
 
 <p align="center">
