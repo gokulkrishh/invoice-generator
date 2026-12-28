@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
   },
 }
 const ContentSecurityPolicy = `
-    default-src 'self' invoicegenerator.tax;
+    default-src 'self';
     script-src 'self' 'unsafe-eval' 'unsafe-inline';
     child-src 'self';
     style-src 'self' 'unsafe-inline';

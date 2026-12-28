@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Free invoice generator web app (invoicegenerator.tax) — no sign-up required. Built with Next.js App Router, TypeScript, Tailwind CSS, and deployed on Vercel.
+Free invoice generator web app (invoice-generator-tax.vercel.app) — no sign-up required. Built with Next.js App Router, TypeScript, Tailwind CSS, and deployed on Vercel.
 
 ## Commands
 
