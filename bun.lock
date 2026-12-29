@@ -8,7 +8,7 @@
         "@internationalized/date": "^3.12.4",
         "@radix-ui/react-radio-group": "^1.5.8",
         "@tailwindcss/postcss": "^4.3.5",
-        "bloodpdf": "1.0.0",
+        "bloodpdf": "1.2.3",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "lucide-react": "^1.96.0",
@@ -455,7 +455,7 @@
 
     "baseline-browser-mapping": ["baseline-browser-mapping@2.11.46", "", { "bin": { "baseline-browser-mapping": "dist/cli.cjs" } }, "sha512-Jk24mGVzPSBapc3c6BQYCfVl0utM/TSF2m45rv7N751py9N6Xyfu+gDyAXEUxxREstjLmpCgHq4ucYuQaP9BQQ=="],
 
-    "bloodpdf": ["bloodpdf@1.0.0", "", {}, "sha512-MQUnKX+Z/uY0VqFyGKdyuAeg+Cd05qhOOHW1nm5QEBvHGPHP9DihqdMnyiks6HheA62BzPu1P5rBNQ11kNWdQw=="],
+    "bloodpdf": ["bloodpdf@1.2.3", "", {}, "sha512-v6+GpWvmlA7AEDNpLSfXD/rX/88vmWERdq/s+mVfSrG2CLGoj3hDxmMJ5s7kchPbiD3GvKm/al+2IRMPGrGwCA=="],
 
     "brace-expansion": ["brace-expansion@5.1.6", "", { "dependencies": { "balanced-match": "^4.0.2" } }, "sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw=="],
 

@@ -13,9 +13,8 @@ type InvoiceTemplateProps = {
 /**
  * Print version of `app/components/preview.tsx`; keep the two in sync.
  *
- * It uses plain CSS because bloodpdf silently ignores escaped class selectors (`.md\:w-full`, `.w-\[860px\]`) and
- * logical properties (`padding-inline`), which Tailwind relies on. Check the PDF after changing the CSS: unsupported
- * rules are dropped without a warning.
+ * It uses plain CSS because bloodpdf silently ignores escaped class selectors (`.md\:w-full`, `.w-\[860px\]`), which
+ * Tailwind relies on. Check the PDF after changing the CSS: unsupported rules are dropped without a warning.
  */
 export const INVOICE_CSS = `
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -53,8 +52,8 @@ const MAX_BLOCK_LINES = 30
 const CHARS_PER_LINE = 30
 
 /**
- * Splits long text into blocks that each fit on a page. bloodpdf cuts off a flex container or table row that is taller
- * than the page, so long text has to be spread over several of them. The line count is a deliberately high estimate.
+ * Splits long text into blocks that each fit on a page. bloodpdf cuts off a flex container that is taller than the
+ * page, so long text has to be spread over several of them. The line count is a deliberately high estimate.
  */
 function splitIntoBlocks(text?: string): string[] {
   const maxChars = MAX_BLOCK_LINES * CHARS_PER_LINE
