@@ -1,5 +1,5 @@
 {
-  "name": "invoicegenerator.tax",
+  "name": "invoice-generator",
   "description": "Just a dumb free invoice generator!",
   "version": "0.1.0",
   "private": true,

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
 const owner: string = 'gokulkrishh'
-const repo: string = 'invoicegenerator.tax'
+const repo: string = 'invoice-generator'
 
 export default async function GithubStarButton() {
   return (
