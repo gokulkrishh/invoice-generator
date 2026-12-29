@@ -30,7 +30,6 @@ export const metadata: Metadata = {
   metadataBase: new URL(url),
   title,
   description,
-  manifest: `${url}/manifest.json`,
   icons: {
     icon: `/logo.svg`,
     apple: ['/manifest/apple-touch-icon.png'],
