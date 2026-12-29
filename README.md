@@ -8,8 +8,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/gokulkrishh/invoicegenerator.tax/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/gokulkrishh/invoicegenerator.tax?label=license&logo=github&color=f80&logoColor=fff" alt="License" />
+  <a href="https://github.com/gokulkrishh/invoice-generator/blob/main/LICENSE">
+    <img src="https://img.shields.io/github/license/gokulkrishh/invoice-generator?label=license&logo=github&color=f80&logoColor=fff" alt="License" />
   </a>
 </p>
 
@@ -36,8 +36,8 @@ Just a dumb free invoice generator! Enter your details and download your invoice
 
 Here's how you can contribute:
 
-- [Open an issue](https://github.com/gokulkrishh/invoicegenerator.tax/issues) if you believe you've encountered a bug.
-- Make a [pull request](https://github.com/gokulkrishh/invoicegenerator.tax/pull) to add new features/make quality-of-life improvements/fix bugs.
+- [Open an issue](https://github.com/gokulkrishh/invoice-generator/issues) if you believe you've encountered a bug.
+- Make a [pull request](https://github.com/gokulkrishh/invoice-generator/pull) to add new features/make quality-of-life improvements/fix bugs.
 
 ### Author
 
