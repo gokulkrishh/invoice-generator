@@ -10,7 +10,7 @@
     "dev": "next dev --turbo",
     "build": "next build --turbo",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "format": "pretty-quick --staged",
     "format:all": "pretty-quick",
     "prepare": "husky"
@@ -37,6 +37,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "eslint": "^10.17.0",
     "eslint-config-next": "16.5.3",
     "husky": "^9.1.7",
@@ -44,9 +45,6 @@
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "pretty-quick": "^4.2.2",
-    "typescript": "^7.1.2"
-  },
-  "overrides": {
-    "typescript": "$typescript"
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }

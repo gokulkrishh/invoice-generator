@@ -10,7 +10,7 @@ Free invoice generator web app (invoice-generator-tax.vercel.app) — no sign-up
 
 - `npm run dev` — dev server with Turbo
 - `npm run build` — production build with Turbo
-- `npm run lint` — ESLint (next/core-web-vitals + TypeScript)
+- `npm run lint` — ESLint (next/core-web-vitals + TypeScript, configured in `eslint.config.mjs`)
 - `npm run format` — format staged files (pretty-quick)
 - `npm run format:all` — format all files
 
